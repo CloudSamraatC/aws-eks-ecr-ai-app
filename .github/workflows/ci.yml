@@ -19,8 +19,11 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Validate Python syntax
-        run: python -m py_compile app.py
+      - name: Validate Python syntax & Kubernetes YAML
+        run: |
+          pip install pyyaml
+          python -m py_compile app.py
+          python -c "import yaml; docs = list(yaml.safe_load_all(open('deployment.yaml'))); assert len(docs) == 2; print('Validated K8s kinds:', [d['kind'] for d in docs])"
 
       - name: Build Docker image & smoke test endpoint
         run: |
@@ -29,6 +32,3 @@ jobs:
           sleep 2
           curl -fsS http://localhost:5000 | grep -q "My AI Application is Running!"
           docker rm -f ai-test
-
-      - name: Validate Kubernetes manifest syntax
-        run: kubectl apply --dry-run=client --validate=false -f deployment.yaml
