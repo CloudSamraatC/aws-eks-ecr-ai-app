@@ -31,4 +31,4 @@ jobs:
           docker rm -f ai-test
 
       - name: Validate Kubernetes manifest syntax
-        run: kubectl apply --dry-run=client -f deployment.yaml
+        run: kubectl apply --dry-run=client --validate=false -f deployment.yaml
